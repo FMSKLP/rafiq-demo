@@ -94,15 +94,3 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.querySelec
   else if(e.key==='Backspace'){const n=$('[data-rq="back"]',w);if(n){e.preventDefault();n.click()}}});
 
 /* ================= boot ================= */
-(async function(){
-  (()=>{const top=document.querySelector('.top'),root=document.documentElement;const set=()=>root.style.setProperty('--toph',top.offsetHeight+'px');
-    try{new ResizeObserver(set).observe(top)}catch(e){addEventListener('resize',set)}set();
-    /* header is not pinned: no resizing on scroll */})();
-  renderList();renderDetail();
-  await Store.init();
-  Store.subscribe(recs=>{RECS=new Map(recs.filter(r=>r&&r.id).map(r=>[r.id,r]));
-      if(cur&&RECS.has(cur.id)&&!saveT){const fresh=RECS.get(cur.id);if((fresh.updatedAt||'')>(cur.updatedAt||'')){cur=clone(fresh);keep()}}
-      renderList();if(!cur&&view!=='overview')renderDetail();if(view==='overview')renderDetail()},
-    s=>{S=Object.assign(clone(DEF_SETTINGS),s);applySettings();renderList()});
-  applySettings();
-})();

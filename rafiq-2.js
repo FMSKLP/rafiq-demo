@@ -24,7 +24,7 @@ const ebtn=(a,l,on,ic)=>`<button type="button" class="echip" ${a} aria-pressed="
 const res=(c,t,s)=>`<div class="eres ${c}"><b>${t}</b>${s?`<span>${s}</span>`:''}</div>`;
 let EUfor='';
 function eduHTML(r){const key=r.id+r.createdAt;if(EUfor!==key){EUfor=key;eduReset()}const i=ETABS.findIndex(x=>x[0]===eduTab),T=ETABS[i],done=ETABS.filter(x=>r.edu[x[0]]).length,nx=ETABS[i+1];
-  return `<div class="etop"><div class="ebar" aria-hidden="true"><i style="width:${done/6*100}%"></i></div><span class="hint">${done} ${L2('of 6 explained','daripada 6 diterangkan')}</span><div class="seg elang" role="group" aria-label="Language">${[['en','English'],['bm','Bahasa Melayu']].map(([k,l])=>`<button type="button" class="opt" data-elang="${k}" aria-pressed="${eduLang===k}">${l}</button>`).join('')}</div></div>
+  return `<div class="etop"><div class="ebar" aria-hidden="true"><i style="width:${done/6*100}%"></i></div><span class="hint">${L2(done+' of 6 explained',done+' daripada 6 diterangkan')}</span></div>
   <div class="etabs" role="tablist">${ETABS.map(([k,ic,en,bm])=>`<button type="button" class="etab" role="tab" data-etab="${k}" aria-selected="${k===eduTab}">${ICO[ic]}<span>${L2(en,bm)}</span>${r.edu[k]?`<em>${ICO.tick}</em>`:''}</button>`).join('')}</div>
   <section class="sec epanel" role="tabpanel"><header><h2>${L2(T[2],T[3])}</h2></header><div class="pad">${({nutri:eNutri,act:eAct,bf:eBf,hypo:eHypo,smbg:eSmbg,sick:eSick})[eduTab](r)}</div>
    <div class="efoot"><button type="button" class="btn ${r.edu[eduTab]?'':'pri'}" data-edone="${eduTab}">${r.edu[eduTab]?ICO.tick+L2('Explained','Sudah diterangkan'):L2('Mark as explained','Tanda sudah diterangkan')}</button>${nx?`<button type="button" class="btn" data-etab="${nx[0]}">${L2('Next: '+nx[2],'Seterusnya: '+nx[3])} ›</button>`:''}</div></section>`}
@@ -105,7 +105,7 @@ function eSmbg(r){const need=smNeed(r),P=SMP.filter(x=>need||'si'.includes(x[0])
    <div class="esm">${P.map(([k,en,bm,ic])=>`<label>${ICO[ic]}<span>${L2(en,bm)}</span><input class="mono" type="number" inputmode="decimal" step="0.1" min="1" max="35" data-esm="${k}" id="sm_${k}" value="${esc(EU.sm[k]??'')}" placeholder="–"></label>`).join('')}</div>
    <button type="button" class="btn sm" data-esmx="1">${Object.values(EU.sm).some(x=>x!=='')?L2('Clear','Kosongkan'):L2('Fill in an example day','Isi contoh sehari')}</button>
    <div class="echart"><svg id="smc" viewBox="0 0 600 182" role="img" aria-label="${L2('Glucose readings through the fasting day','Bacaan gula sepanjang hari berpuasa')}">${smChart(r)}</svg></div><div id="smres" aria-live="polite">${smRes()}</div>
-   <p class="hint">${L2('Practice readings only; they are not saved.','Bacaan latihan sahaja; tidak disimpan.')} ${L2('Checking glucose with a finger prick does not break the fast.','Memeriksa gula dengan cucuk jari tidak membatalkan puasa.')}</p>`}
+   <p class="hint">${L2('Practice readings only; they are not saved. Checking glucose with a finger prick does not break the fast.','Bacaan latihan sahaja; tidak disimpan. Memeriksa gula dengan cucuk jari tidak membatalkan puasa.')}</p>`}
 /* --- sick days --- */
 const SK=[['v','Vomiting or diarrhoea','Muntah atau cirit-birit','drop'],['f','Fever','Demam','bed'],['w','Unable to drink','Tidak boleh minum','glass']];
 function eSick(r){const on=EU.sick.length,sg=onCls(r,'sglt2'),insu=onInsulin(r),card=(ic,c,t,s,tag)=>`<div class="${c}">${ICO[ic]}<b>${t}</b><span>${s}</span>${tag?`<em>${L2('This patient','Pesakit ini')}</em>`:''}</div>`;

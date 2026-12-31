@@ -301,8 +301,9 @@ function cardDoc(r){
   const P=plan(r),K=kcalTarget(r),d=darScore(r),C=d.complete?CAT[d.cat]:null,nm=printName.trim();
   const li=a=>a.map(x=>`<li>${x}</li>`).join('');
   const days=Array.from({length:30},(_,i)=>i+1);
-  return `<!DOCTYPE html><html lang="ms"><head><meta charset="utf-8"><title>Pelan Ramadan ${esc(r.id)}</title><style>
-  @page{size:A4;margin:12mm}body{font-family:Arial,Helvetica,sans-serif;color:#141820;font-size:11.5pt;margin:0}
+  const X=LG==='en'?'ms':LG,T=s=>trOne(s,X),H=(en,x='')=>`<h2>${T(en)} <span class="en">/ ${en}</span>${x}</h2>`,A=o=>X==='ms'?o.bm:o.en.map(T),trH2=h=>h.split(/(<[^>]+>)/).map(x=>x[0]==='<'?x:T(x)).join(''),MSD={'Before sahur':'Sebelum sahur','Before iftar':'Sebelum berbuka','2 h after iftar':'2 jam selepas berbuka'};
+  return `<!DOCTYPE html><html lang="${LANGS[X][1]}"><head><meta charset="utf-8"><title>RAFIQ</title><style>
+  @page{size:A4;margin:12mm}body{font-family:Arial,Helvetica,"PingFang HK","Microsoft JhengHei","Noto Sans HK","Noto Sans CJK TC","Tamil Sangam MN","Nirmala UI","Noto Sans Tamil",sans-serif;color:#141820;font-size:11.5pt;margin:0}
   h1{font-size:17pt;margin:0}h2{font-size:12pt;margin:12px 0 4px;border-bottom:2px solid #1D5FA6;color:#1D5FA6;padding-bottom:2px}
   .en{color:#555;font-style:italic}.hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #141820;padding-bottom:6px}
   table{width:100%;border-collapse:collapse;font-size:10.5pt}th,td{border:1px solid #9AA3B2;padding:4px 6px;text-align:left;vertical-align:top}th{background:#E8EEF7}
@@ -311,25 +312,25 @@ function cardDoc(r){
   .box{border:2px solid #B3261E;border-radius:6px;padding:6px 10px;margin-top:6px}.pb{page-break-before:always}
   .diary td,.diary th{text-align:center;height:20px;font-size:9.5pt}.small{font-size:9pt;color:#555}
   @media screen{body{max-width:800px;margin:16px auto;padding:0 12px}}</style></head><body>
-  <p style="background:#F7EED4;padding:6px 10px;margin:0 0 8px"><b>DEMO</b> · Fictional patient. Not for clinical use.</p>
-  <div class="hd"><div><h1>Pelan Puasa Ramadan – Diabetes</h1><div class="en">Ramadan Fasting Plan – Diabetes</div></div>
-   <div style="text-align:right"><b>${esc(S.clinic)}</b><br>${nm?`Nama / Name: <b>${esc(nm)}</b><br>`:''}${isQuick(r)?'':'ID: '+esc(r.id)+' · '}${fmtD(today())}</div></div>
-  <p>Risiko berpuasa / Fasting risk: <span class="risk">${esc(riskLine(r,'bm'))}</span> <span class="en">${esc(riskLine(r,'en'))}</span></p>
-  ${C?`<p style="margin:2px 0">${C.recBm}<br><span class="en">${C.rec}</span></p>`:''}
-  <h2>Ubat semasa Ramadan <span class="en">/ Medicines during Ramadan</span></h2>
-  ${P.length?`<table><tr><th>Ubat / Medicine</th><th>Sebelum Ramadan / Before</th><th>Sahur</th><th>Berbuka / Iftar</th><th>Nota / Note</th></tr>
-   ${P.map(p=>`<tr><td><b>${esc(p.drug)}</b></td><td>${esc(p.before)} ${p.u}</td><td><b>${p.sahur?p.sahur+' '+p.u:'–'}</b></td><td><b>${p.iftar?p.iftar+' '+p.u:'–'}</b></td><td>${esc(p.noteBm)}<br><span class="en">${esc(p.note)}</span></td></tr>`).join('')}</table>`:`<p>${r.dietOnly?'Kawalan diet sahaja / Diet only':'—'}</p>`}
-  ${onInsulin(r)?`<p class="small">Laraskan insulin setiap 3 hari ikut bacaan gula sebelum berbuka/sahur / Adjust insulin every 3 days: &lt;3.9 atau simptom −4 unit · &lt;5.0 −2 unit · 5.0–7.0 tiada perubahan · &gt;7.0 +2 unit · &gt;16.7 +4 unit.</p>`:''}
-  <div class="box"><b>BERBUKA SEGERA jika / BREAK THE FAST NOW if:</b><ul>${li(BF.bm.slice(0,4).map((x,i)=>`${x} <span class="en">(${BF.en[i].replace(/<[^>]+>/g,'')})</span>`))}</ul></div>
-  <div class="two"><div><h2>Gula rendah <span class="en">/ Low sugar</span></h2><ul>${li(HYPO.bm)}</ul><div class="en small"><ul>${li(HYPO.en)}</ul></div></div>
-   <div><h2>Makanan <span class="en">/ Food</span> – ${K.k} kcal</h2><table><tr><th>Waktu</th><th>%</th><th>kcal</th></tr>${SPLIT.map(s=>`<tr><td>${s[1]} <span class="en">${s[0]}</span></td><td>${Math.round(s[2]*100)}</td><td>${Math.round(K.k*s[2]/10)*10}</td></tr>`).join('')}</table><ul class="small">${li(NUTRI.bm.slice(1,5))}</ul></div></div>
-  <div class="two"><div><h2>Aktiviti <span class="en">/ Activity</span></h2><ul class="small">${li(ACT.bm)}</ul></div><div><h2>Bila sakit <span class="en">/ Sick days</span></h2><ul class="small">${li(SICK.bm)}</ul></div></div>
-  <p class="small">Periksa gula: sebelum sahur, tengah hari, sebelum berbuka, 2 jam selepas berbuka dan bila tidak sihat. / Check glucose before sahur, midday, before iftar, 2 h after iftar and when unwell.<br>Klinik / Clinic: ${esc(S.clinic)}${S.phone?' · Tel '+esc(S.phone):''} · Kecemasan / Emergency: 999</p>
+  <p style="background:#F7EED4;padding:6px 10px;margin:0 0 8px"><b>DEMO</b> · ${T('Fictional patient. Not for clinical use.')} <span class="en">Fictional patient. Not for clinical use.</span></p>
+  <div class="hd"><div><h1>${T('Ramadan Fasting Plan – Diabetes')}</h1><div class="en">Ramadan Fasting Plan – Diabetes</div></div>
+   <div style="text-align:right"><b>${T(S.clinic)}</b><br>${fmtD(today())}</div></div>
+  <p>${T('Fasting risk')} / <span class="en">Fasting risk</span>: <span class="risk">${C?T(C.l)+' ('+fmtN(d.s)+')':T('Risk not assessed')}</span> <span class="en">${esc(riskLine(r,'en'))}</span></p>
+  ${C?`<p style="margin:2px 0">${X==='ms'?C.recBm:T(C.rec)}<br><span class="en">${C.rec}</span></p>`:''}
+  ${H('Medicines during Ramadan')}
+  ${P.length?`<table><tr>${[['Medicine'],['Before'],['Sahur'],['Iftar'],['Note']].map(([h])=>`<th>${T(h)}${T(h).includes(h)?'':' <span class="en">/ '+h+'</span>'}</th>`).join('')}</tr>
+   ${P.map(p=>`<tr><td><b>${esc(p.drug)}</b></td><td>${T(esc(p.before)+' '+p.u)}</td><td><b>${p.sahur?T(p.sahur+' '+p.u):'–'}</b></td><td><b>${p.iftar?T(p.iftar+' '+p.u):'–'}</b></td><td>${X==='ms'?esc(p.noteBm):T(esc(p.note))}<br><span class="en">${esc(p.note)}</span></td></tr>`).join('')}</table>`:`<p>${r.dietOnly?T('Diet only')+' / Diet only':'—'}</p>`}
+  ${onInsulin(r)?`<p class="small">${T('Adjust insulin every 3 days by the pre-iftar / pre-sahur reading')} / Adjust insulin every 3 days: ${esc(T('<3.9 or symptoms −4 units · <5.0 −2 units · 5.0–7.0 no change · >7.0 +2 units · >16.7 +4 units.'))}</p>`:''}
+  <div class="box"><b>${T('BREAK THE FAST NOW if:')} <span class="en">BREAK THE FAST NOW if:</span></b><ul>${li(BF.en.slice(0,4).map((x,i)=>`${X==='ms'?BF.bm[i]:trH2(x)} <span class="en">(${x.replace(/<[^>]+>/g,'')})</span>`))}</ul></div>
+  <div class="two"><div>${H('Low sugar')}<ul>${li(A(HYPO))}</ul><div class="en small"><ul>${li(HYPO.en)}</ul></div></div>
+   <div>${H('Food',` – ${K.k} kcal`)}<table><tr><th>${T('Meal')}</th><th>%</th><th>kcal</th></tr>${SPLIT.map(s=>`<tr><td>${T(s[0])} <span class="en">${s[0]}</span></td><td>${Math.round(s[2]*100)}</td><td>${Math.round(K.k*s[2]/10)*10}</td></tr>`).join('')}</table><ul class="small">${li(A(NUTRI).slice(1,5))}</ul></div></div>
+  <div class="two"><div>${H('Activity')}<ul class="small">${li(A(ACT))}</ul></div><div>${H('Sick days')}<ul class="small">${li(A(SICK))}</ul></div></div>
+  <p class="small">${T('Check glucose before sahur, midday, before iftar, 2 h after iftar and when unwell.')} <span class="en">Check glucose before sahur, midday, before iftar, 2 h after iftar and when unwell.</span><br>${T('Clinic')}: ${T(S.clinic)} · ${T('Emergency (Malaysia)')}: 999</p>
   <div class="pb"></div>
-  <div class="hd"><div><h1>Diari Gula Ramadan</h1><div class="en">Ramadan Glucose Diary – bring to your post-Ramadan visit</div></div><div style="text-align:right;display:flex;gap:10px;align-items:center"><div>${isQuick(r)?'':'ID: '+esc(r.id)}${nm?'<br>'+esc(nm):''}${diaryLink(r)?'<br><b style="color:#1D5FA6">Isi secara digital: imbas kod QR</b><br><span class="en">Fill in online: scan the QR code</span>':''}</div>${diaryLink(r)?`<a href="${esc(diaryLink(r))}">${qrSVG(diaryLink(r),96)}</a>`:''}</div></div>
-  <table class="diary" style="margin-top:8px"><tr><th>Hari<br><span class="small">Day</span></th><th>Tarikh<br><span class="small">Date</span></th><th>Sebelum sahur<br><span class="small">Pre-sahur</span></th><th>Tengah hari<br><span class="small">Midday</span></th><th>Sebelum berbuka<br><span class="small">Pre-iftar</span></th><th>2 jam selepas berbuka<br><span class="small">2 h post-iftar</span></th><th>Gula rendah?<br><span class="small">Hypo? (Y/N)</span></th><th>Berbuka awal?<br><span class="small">Broke fast? (Y/N)</span></th></tr>
+  <div class="hd" style="margin-top:18px"><div><h1>${T('Ramadan Glucose Diary')}</h1><div class="en">Ramadan Glucose Diary – bring to your post-Ramadan visit</div></div></div>
+  <table class="diary" style="margin-top:8px"><tr>${['Day','Date','Before sahur','Midday','Before iftar','2 h after iftar','Low sugar?','Broke fast?'].map(h=>`<th>${X==='ms'&&MSD[h]||T(h)}<br><span class="small">${h}</span></th>`).join('')}</tr>
   ${days.map(n=>`<tr><td>${n}</td><td class="small">${fmtD(addDays(S.ramadanStart,n-1))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
-  <p class="small">Tarikh berdasarkan jangkaan permulaan Ramadan; ikut pengumuman rasmi. / Dates follow the expected start of Ramadan; follow the official announcement.</p></body></html>`}
+  <p class="small">${T('Dates follow the expected start of Ramadan; follow the official announcement.')} <span class="en">Dates follow the expected start of Ramadan; follow the official announcement.</span></p></body></html>`}
 function waText(r){const P=plan(r),C=darScore(r);
   const L=[`*Pelan Puasa Ramadan – ${S.clinic}*`,`ID ${r.id} · Risiko: ${riskLine(r,'bm')}`,'', '*Ubat / Medicines*'];
   P.forEach(p=>L.push(`• ${p.drug}: Sahur ${p.sahur?p.sahur+' '+p.u:'–'} | Berbuka ${p.iftar?p.iftar+' '+p.u:'–'}`));
