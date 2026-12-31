@@ -206,8 +206,9 @@ function ctlHTML(r){return `<section class="sec"><header><h2>Usual-care advice g
 
 function cardHTML(r){
   const P=plan(r),d=darScore(r),C=CAT[d.cat];
-  return `<section class="sec"><header><h2>Patient plan and glucose diary (Malay / English)</h2></header>
-    <div class="pad acts" style="border-top:1px solid var(--line)"><button class="btn pri" data-act="viewcard">See the patient plan and diary</button>
+  return `<section class="sec"><header><h2>Patient plan and glucose diary</h2></header>
+    <div class="pad acts" style="border-top:1px solid var(--line)"><div style="flex:1 1 100%"><div class="lbl" style="margin-bottom:6px">Language of the plan</div><div class="lgs" style="margin:0" role="group" aria-label="Language of the plan">${plgHTML()}</div><p class="hint" style="margin:8px 0 0">Malay, Chinese and Tamil plans also show the English beside it.</p></div>
+  <button class="btn pri" data-pdf>Download PDF</button><button class="btn" data-act="viewcard">Preview</button>
   <label class="check" style="margin-left:auto"><input type="checkbox" data-edu="card" ${r.edu.card?'checked':''}> Card and diary given</label></div></section>
   ${!d.complete?'<div class="callout warn"><span>!</span><span>The DAR score is incomplete. The card will show the risk as “not assessed”.</span></div>':''}
   ${!P.length&&!r.dietOnly?'<div class="callout warn" style="margin-top:8px"><span>!</span><span>No medicines entered on step 3.</span></div>':''}

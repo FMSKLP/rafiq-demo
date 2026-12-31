@@ -501,7 +501,17 @@ const TRT=[
 ["Moderate or high physical labour: discuss work hours, extra glucose checks at midday and before iftar, and breaking the fast if symptomatic.","=","中至高強度體力勞動：請商討工作時間、於中午及開齋前加驗血糖，以及如有症狀便中止齋戒。","மிதமான அல்லது கடும் உடலுழைப்பு: வேலை நேரம், நண்பகலிலும் இஃப்தாருக்கு முன்னும் கூடுதல் சர்க்கரைப் பரிசோதனை, அறிகுறி இருந்தால் நோன்பை முறித்தல் ஆகியவற்றைக் கலந்துரையாடவும்."],
 ["Reset to suggestion","Kembali ke cadangan","還原建議","பரிந்துரைக்கு மீட்டமை"],
 ["Pre-Ramadan risk, regimen and education","Risiko, rejimen dan pendidikan pra-Ramadan","齋戒月前風險、用藥及教育","ரமலானுக்கு முந்தைய ஆபத்து, மருந்து முறை மற்றும் கல்வி"],
-["~ u","~ unit","~ 單位","~ யூனிட்"]];
+["~ u","~ unit","~ 單位","~ யூனிட்"],
+["Patient plan and glucose diary","Pelan pesakit dan diari gula","病人計劃及血糖日誌","நோயாளி திட்டம் மற்றும் சர்க்கரை நாட்குறிப்பு"],
+["Language of the plan","Bahasa pelan","計劃語言","திட்டத்தின் மொழி"],
+["Malay, Chinese and Tamil plans also show the English beside it.","Pelan Melayu, Cina dan Tamil turut memaparkan bahasa Inggeris.","馬來文、中文及泰米爾文計劃均附英文對照。","மலாய், சீனம், தமிழ் திட்டங்களில் ஆங்கிலமும் காட்டப்படும்."],
+["Preview","Pratonton","預覽","முன்னோட்டம்"],
+["Download PDF","Muat turun PDF","下載 PDF","PDF பதிவிறக்கு"],
+["Preparing PDF…","Menyediakan PDF…","正在製作 PDF…","PDF தயாராகிறது…"],
+["PDF saved","PDF disimpan","已儲存 PDF","PDF சேமிக்கப்பட்டது"],
+["Could not make the PDF. Try again, or use Preview.","PDF gagal disediakan. Cuba lagi atau guna Pratonton.","未能製作 PDF。請再試，或使用預覽。","PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும் அல்லது முன்னோட்டத்தைப் பயன்படுத்தவும்."],
+["Downloads are blocked here. Open the web demo to download.","Muat turun disekat di sini. Buka demo web untuk memuat turun.","此處不能下載。請開啟網頁版示範下載。","இங்கு பதிவிறக்கம் தடுக்கப்பட்டுள்ளது. பதிவிறக்க இணைய மாதிரியைத் திறக்கவும்."],
+["Page # of #","Halaman # daripada #","第 # 頁，共 # 頁","பக்கம் # / #"]];
 const LANGS={ms:['Bahasa Malaysia','ms',1],en:['English','en',0],zh:['繁體中文','zh-Hant-HK',2],ta:['தமிழ்','ta',3]};
 let LG=(()=>{const q=(/[?&]lang=(\w+)/.exec(location.search)||[])[1];if(LANGS[q])return q;const n=(navigator.language||'en').toLowerCase().slice(0,2);return n==='zh'||n==='ta'||n==='ms'?n:'en'})();
 eduLang=LG==='ms'?'bm':'en';
@@ -532,16 +542,4 @@ function setLang(l){if(!LANGS[l])return;LG=l;eduLang=l==='ms'?'bm':'en';document
 new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='childList')m.addedNodes.forEach(n=>trWalk(n));else if(m.type==='characterData')trText(m.target);else trAttr(m.target)})).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TRAT});
 document.addEventListener('change',e=>{if(e.target.id==='lang'){e.stopPropagation();setLang(e.target.value)}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('.lgs [data-lg]');if(b)setLang(b.dataset.lg)});
-(async function(){
-  (()=>{const top=document.querySelector('.top'),root=document.documentElement;const set=()=>root.style.setProperty('--toph',top.offsetHeight+'px');
-    try{new ResizeObserver(set).observe(top)}catch(e){addEventListener('resize',set)}set();
-    /* header is not pinned: no resizing on scroll */})();
-  renderList();renderDetail();
-  await Store.init();
-  Store.subscribe(recs=>{RECS=new Map(recs.filter(r=>r&&r.id).map(r=>[r.id,r]));
-      if(cur&&RECS.has(cur.id)&&!saveT){const fresh=RECS.get(cur.id);if((fresh.updatedAt||'')>(cur.updatedAt||'')){cur=clone(fresh);keep()}}
-      renderList();if(!cur&&view!=='overview')renderDetail();if(view==='overview')renderDetail()},
-    s=>{S=Object.assign(clone(DEF_SETTINGS),s);applySettings();renderList()});
-  applySettings();
-})();
-setLang(LG);
+const plgHTML=()=>Object.entries(LANGS).map(([k,l])=>`<button type="button" data-noi data-plg="${k}" lang="${l[1]}" aria-pressed="${planL()===k}">${l[0]}</button>`).join('');

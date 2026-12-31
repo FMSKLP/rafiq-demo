@@ -57,7 +57,7 @@ document.addEventListener('click',async e=>{
     case 'emr':flushSave();copy(emrText(cur),'EMR note copied');break;
     case 'wa':copy(waText(cur),'WhatsApp message copied');break;
     case 'htmlcard':cardFallback();break;
-    case 'viewcard':{const s=modal(`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Card preview</h2><button class="btn" data-close>Close</button></div><iframe title="Card preview" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>`,true);s.querySelector('iframe').srcdoc=cardDoc(cur);break}
+    case 'viewcard':{const s=modal(`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Card preview</h2><span class="acts"><button class="btn pri" data-pdf>Download PDF</button><button class="btn" data-close>Close</button></span></div><div class="lgs" style="margin:0 0 10px" role="group" aria-label="Language of the plan">${plgHTML()}</div><iframe title="Card preview" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px;background:#fff" sandbox></iframe>`,true);s.querySelector('iframe').srcdoc=cardDoc(cur,planL());break}
     case 'dlcard':{let bytes;try{bytes=(S.cardSize||'A6')==='A6'?cardPDF_A6(cur):cardPDF(cur)}catch(err){console.error(err);toast('Could not build the PDF');cardFallback();break}
       const fn=`Ramadan_plan_${(S.cardSize||'A6')}_${isQuick(cur)?'patient':cur.id}${printName.trim()?'_'+printName.trim().replace(/[^A-Za-z0-9]+/g,'-').slice(0,30):''}.pdf`;
       saveFile(fn,bytes,'application/pdf',()=>pdfFallback(bytes)).then(ok=>{if(ok)toast('PDF saved – print on A4 (2 pages)')});break}

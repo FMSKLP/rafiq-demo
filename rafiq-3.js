@@ -297,12 +297,12 @@ function exportReport(){if(!RECS.size){toast('No patients yet – nothing to rep
 
 /* ================= outputs ================= */
 function riskLine(r,lang){const d=darScore(r);if(!d.complete)return lang==='bm'?'Risiko belum dinilai':'Risk not assessed';const C=CAT[d.cat];return lang==='bm'?`${C.bm} (skor ${fmtN(d.s)})`:`${C.l} (score ${fmtN(d.s)})`}
-function cardDoc(r){
+function cardDoc(r,X=LG){
   const P=plan(r),K=kcalTarget(r),d=darScore(r),C=d.complete?CAT[d.cat]:null,nm=printName.trim();
   const li=a=>a.map(x=>`<li>${x}</li>`).join('');
   const days=Array.from({length:30},(_,i)=>i+1);
-  const X=LG==='en'?'ms':LG,T=s=>trOne(s,X),H=(en,x='')=>`<h2>${T(en)} <span class="en">/ ${en}</span>${x}</h2>`,A=o=>X==='ms'?o.bm:o.en.map(T),trH2=h=>h.split(/(<[^>]+>)/).map(x=>x[0]==='<'?x:T(x)).join(''),MSD={'Before sahur':'Sebelum sahur','Before iftar':'Sebelum berbuka','2 h after iftar':'2 jam selepas berbuka'};
-  return `<!DOCTYPE html><html lang="${LANGS[X][1]}"><head><meta charset="utf-8"><title>RAFIQ</title><style>
+  const T=s=>trOne(s,X),H=(en,x='')=>`<h2>${T(en)} <span class="en">/ ${en}</span>${x}</h2>`,A=o=>X==='ms'?o.bm:o.en.map(T),trH2=h=>h.split(/(<[^>]+>)/).map(x=>x[0]==='<'?x:T(x)).join(''),MSD={'Before sahur':'Sebelum sahur','Before iftar':'Sebelum berbuka','2 h after iftar':'2 jam selepas berbuka'};
+  const doc=`<!DOCTYPE html><html lang="${LANGS[X][1]}"><head><meta charset="utf-8"><title>RAFIQ</title><style>
   @page{size:A4;margin:12mm}body{font-family:Arial,Helvetica,"PingFang HK","Microsoft JhengHei","Noto Sans HK","Noto Sans CJK TC","Tamil Sangam MN","Nirmala UI","Noto Sans Tamil",sans-serif;color:#141820;font-size:11.5pt;margin:0}
   h1{font-size:17pt;margin:0}h2{font-size:12pt;margin:12px 0 4px;border-bottom:2px solid #1D5FA6;color:#1D5FA6;padding-bottom:2px}
   .en{color:#555;font-style:italic}.hd{display:flex;justify-content:space-between;gap:12px;border-bottom:2px solid #141820;padding-bottom:6px}
@@ -315,12 +315,12 @@ function cardDoc(r){
   <p style="background:#F7EED4;padding:6px 10px;margin:0 0 8px"><b>DEMO</b> · ${T('Fictional patient. Not for clinical use.')} <span class="en">Fictional patient. Not for clinical use.</span></p>
   <div class="hd"><div><h1>${T('Ramadan Fasting Plan – Diabetes')}</h1><div class="en">Ramadan Fasting Plan – Diabetes</div></div>
    <div style="text-align:right"><b>${T(S.clinic)}</b><br>${fmtD(today())}</div></div>
-  <p>${T('Fasting risk')} / <span class="en">Fasting risk</span>: <span class="risk">${C?T(C.l)+' ('+fmtN(d.s)+')':T('Risk not assessed')}</span> <span class="en">${esc(riskLine(r,'en'))}</span></p>
+  <p>${T('Fasting risk')}<span class="en"> / Fasting risk</span>: <span class="risk">${C?T(C.l)+' ('+fmtN(d.s)+')':T('Risk not assessed')}</span> <span class="en">${esc(riskLine(r,'en'))}</span></p>
   ${C?`<p style="margin:2px 0">${X==='ms'?C.recBm:T(C.rec)}<br><span class="en">${C.rec}</span></p>`:''}
   ${H('Medicines during Ramadan')}
   ${P.length?`<table><tr>${[['Medicine'],['Before'],['Sahur'],['Iftar'],['Note']].map(([h])=>`<th>${T(h)}${T(h).includes(h)?'':' <span class="en">/ '+h+'</span>'}</th>`).join('')}</tr>
-   ${P.map(p=>`<tr><td><b>${esc(p.drug)}</b></td><td>${T(esc(p.before)+' '+p.u)}</td><td><b>${p.sahur?T(p.sahur+' '+p.u):'–'}</b></td><td><b>${p.iftar?T(p.iftar+' '+p.u):'–'}</b></td><td>${X==='ms'?esc(p.noteBm):T(esc(p.note))}<br><span class="en">${esc(p.note)}</span></td></tr>`).join('')}</table>`:`<p>${r.dietOnly?T('Diet only')+' / Diet only':'—'}</p>`}
-  ${onInsulin(r)?`<p class="small">${T('Adjust insulin every 3 days by the pre-iftar / pre-sahur reading')} / Adjust insulin every 3 days: ${esc(T('<3.9 or symptoms −4 units · <5.0 −2 units · 5.0–7.0 no change · >7.0 +2 units · >16.7 +4 units.'))}</p>`:''}
+   ${P.map(p=>`<tr><td><b>${esc(p.drug)}</b></td><td>${T(esc(p.before)+' '+p.u)}</td><td><b>${p.sahur?T(p.sahur+' '+p.u):'–'}</b></td><td><b>${p.iftar?T(p.iftar+' '+p.u):'–'}</b></td><td>${X==='ms'?esc(p.noteBm):T(esc(p.note))}<br><span class="en">${esc(p.note)}</span></td></tr>`).join('')}</table>`:`<p>${r.dietOnly?T('Diet only')+'<span class="en"> / Diet only</span>':'—'}</p>`}
+  ${onInsulin(r)?`<p class="small">${T('Adjust insulin every 3 days by the pre-iftar / pre-sahur reading')}<span class="en"> / Adjust insulin every 3 days</span>: ${esc(T('<3.9 or symptoms −4 units · <5.0 −2 units · 5.0–7.0 no change · >7.0 +2 units · >16.7 +4 units.'))}</p>`:''}
   <div class="box"><b>${T('BREAK THE FAST NOW if:')} <span class="en">BREAK THE FAST NOW if:</span></b><ul>${li(BF.en.slice(0,4).map((x,i)=>`${X==='ms'?BF.bm[i]:trH2(x)} <span class="en">(${x.replace(/<[^>]+>/g,'')})</span>`))}</ul></div>
   <div class="two"><div>${H('Low sugar')}<ul>${li(A(HYPO))}</ul><div class="en small"><ul>${li(HYPO.en)}</ul></div></div>
    <div>${H('Food',` – ${K.k} kcal`)}<table><tr><th>${T('Meal')}</th><th>%</th><th>kcal</th></tr>${SPLIT.map(s=>`<tr><td>${T(s[0])} <span class="en">${s[0]}</span></td><td>${Math.round(s[2]*100)}</td><td>${Math.round(K.k*s[2]/10)*10}</td></tr>`).join('')}</table><ul class="small">${li(A(NUTRI).slice(1,5))}</ul></div></div>
@@ -328,9 +328,10 @@ function cardDoc(r){
   <p class="small">${T('Check glucose before sahur, midday, before iftar, 2 h after iftar and when unwell.')} <span class="en">Check glucose before sahur, midday, before iftar, 2 h after iftar and when unwell.</span><br>${T('Clinic')}: ${T(S.clinic)} · ${T('Emergency (Malaysia)')}: 999</p>
   <div class="pb"></div>
   <div class="hd" style="margin-top:18px"><div><h1>${T('Ramadan Glucose Diary')}</h1><div class="en">Ramadan Glucose Diary – bring to your post-Ramadan visit</div></div></div>
-  <table class="diary" style="margin-top:8px"><tr>${['Day','Date','Before sahur','Midday','Before iftar','2 h after iftar','Low sugar?','Broke fast?'].map(h=>`<th>${X==='ms'&&MSD[h]||T(h)}<br><span class="small">${h}</span></th>`).join('')}</tr>
+  <table class="diary" style="margin-top:8px"><tr>${['Day','Date','Before sahur','Midday','Before iftar','2 h after iftar','Low sugar?','Broke fast?'].map(h=>`<th>${X==='ms'&&MSD[h]||T(h)}${X==='en'?'':`<br><span class="small">${h}</span>`}</th>`).join('')}</tr>
   ${days.map(n=>`<tr><td>${n}</td><td class="small">${fmtD(addDays(S.ramadanStart,n-1))}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`).join('')}</table>
-  <p class="small">${T('Dates follow the expected start of Ramadan; follow the official announcement.')} <span class="en">Dates follow the expected start of Ramadan; follow the official announcement.</span></p></body></html>`}
+  <p class="small">${T('Dates follow the expected start of Ramadan; follow the official announcement.')} <span class="en">Dates follow the expected start of Ramadan; follow the official announcement.</span></p></body></html>`;
+  return X==='en'?doc.replace(/(?:<br>)?<(span|div) class="en[^"]*">[\s\S]*?<\/\1>/g,''):doc}
 function waText(r){const P=plan(r),C=darScore(r);
   const L=[`*Pelan Puasa Ramadan – ${S.clinic}*`,`ID ${r.id} · Risiko: ${riskLine(r,'bm')}`,'', '*Ubat / Medicines*'];
   P.forEach(p=>L.push(`• ${p.drug}: Sahur ${p.sahur?p.sahur+' '+p.u:'–'} | Berbuka ${p.iftar?p.iftar+' '+p.u:'–'}`));
