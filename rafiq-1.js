@@ -412,28 +412,50 @@ function rqGo(dir){const items=darItems(cur);
   else if(dir==='back')riskQ=Math.max(0,riskQ-1);
   renderDetail();{const w=$('#wiz');if(w){const b=w.getBoundingClientRect();if(b.top<0||b.top>innerHeight*0.6)w.scrollIntoView({block:'start',behavior:'instant'})}}}
 function finishRisk(){cur.dar.done=true;riskQ=0;riskEdit=null;markDirty();flushSave();renderDetail();window.scrollTo({top:0})}
-function medsHTML(r){
-  const P=plan(r);
-  const L=txLock(r);
-  const rows=DRUGS.filter(d=>d.g==='OGLD'&&(!L||L.og.has(d.k))).map(d=>{const m=r.meds[d.k]||{};const on=onDrug(r,d.k);
-    return `<tr${on?' style="background:var(--accent-soft)"':''}><td><b>${esc(d.l)}</b><div class="hint">${d.g} · ${d.u}</div></td>${SLOTS.map(([s])=>`<td>${d.slots.includes(s)?`<input class="mi mono" data-med="${d.k}|${s}" inputmode="decimal" value="${esc(m[s]??'')}" aria-label="${esc(d.l)} ${s}">`:'<span class="hint">–</span>'}</td>`).join('')}</tr>`}).join('');
-  const flags=P.flatMap(p=>p.flags.map(f=>({...{c:f[0],t:f[1]},drug:p.drug})));
-  const banner=L?`<div class="callout info" style="margin-bottom:14px;align-items:center"><span>ⓘ</span><span style="flex:1">Treatment type from the Risk calculator: <b>${esc(txDesc(r))}</b>. Only matching medicines are shown.</span><button class="btn sm" data-act="edittx">Change</button></div>`:'';
-  if(L&&L.p.mode==='diet')return banner+'<div class="empty">Diet only: no medicine adjustment needed. Give the nutrition, activity and hypoglycaemia education.</div>';
-  const ogSec=(!L||L.showO)?`<section class="sec"><header><h2>Oral glucose-lowering drugs (before Ramadan)</h2>${L?'':`<div class="r"><label class="check"><input type="checkbox" data-tog="dietOnly" ${r.dietOnly?'checked':''}> Diet only</label></div>`}</header>
-   ${rows?`<div class="tbl"><table class="t"><thead><tr><th>Medicine</th>${SLOTS.map(s=>`<th>${s[1]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`:'<div class="pad hint">No KK-formulary tablet chosen. Tick the tablets in the Risk calculator.</div>'}
-   ${L&&L.noForm.length?`<div class="pad" style="border-top:1px solid var(--line)"><div class="callout warn"><span>!</span><span>${L.noForm.map(c=>TX_OGLD.find(x=>x[0]===c)[1]).join(', ')}: not in the KK formulary list. Adjust by hand (IDF: avoid glibenclamide in Ramadan; switch to gliclazide MR).</span></div></div>`:''}
-   <div class="pad note" style="border-top:1px solid var(--line)">Enter the dose per time (mg). Metformin XR or gliclazide MR once daily: enter it in the slot the patient takes it.</div></section>`:'';
-  return `${banner}${ogSec}
-  ${insulinHTML(r)}
-  ${isCtl(r)?'<div class="callout info"><span>ⓘ</span><span>Control arm: baseline regimen only, used for DAR item 4 and the analysis. No Ramadan suggestion is shown.</span></div>':P.length?`<section class="sec"><header><h2>Suggested Ramadan regimen</h2><div class="r"><span class="hint">Edit any number to override</span></div></header>
-   <div class="tbl"><table class="t"><thead><tr><th>Medicine</th><th>Before</th><th>Sahur</th><th>Iftar</th><th>Why</th></tr></thead><tbody>
-   ${P.map(p=>`<tr><td><b>${esc(p.drug)}</b></td><td class="mono" style="font-size:13px">${esc(p.before)} ${p.u}</td>
-     <td><input class="mi mono" data-plan="${p.k}|sahur" value="${p.sahur||0}" aria-label="Sahur dose"> <span class="hint">${p.u}</span></td>
-     <td><input class="mi mono" data-plan="${p.k}|iftar" value="${p.iftar||0}" aria-label="Iftar dose"> <span class="hint">${p.u}</span></td>
-     <td style="font-size:13.5px">${esc(p.note)}${p.edited?' <span class="pill warn">Edited</span>':''}<div class="hint">${esc(p.src)}</div></td></tr>`).join('')}
-   </tbody></table></div>${Object.keys(r.planEdit||{}).length?`<div class="pad" style="border-top:1px solid var(--line)"><button class="btn sm" data-act="resetplan">Reset to suggestions</button></div>`:''}</section>
-   ${flags.length?`<section class="sec"><header><h2>Checks</h2></header><div class="pad" style="display:flex;flex-direction:column;gap:8px">${flags.map(f=>`<div class="callout ${f.c==='danger'?'danger':f.c==='warn'?'warn':'info'}"><b>${esc(f.drug)}</b><span>${esc(f.t)}</span></div>`).join('')}</div></section>`:''}
-   ${onInsulin(r)?titrationHTML():''}`:'<div class="empty">Enter the current medicines above to see the Ramadan regimen.</div>'}
-  <p class="note">Rules: IDF-DAR 2021 ch 10 Figs 2–5; CPG T2DM 2020 Table 6-5. Defaults: basal −20% (−30% if recent hypoglycaemia or HbA1c &lt;7%, −15% if HbA1c &gt;9%); premixed sahur dose −30% (−50% hypoglycaemia, −20% HbA1c &gt;9%); short-acting sahur −25% (−50% if hypoglycaemia or HbA1c &lt;7.5%). Insulin rounded down to whole units.</p>`}
+/* ---------- insulin regimen picker ---------- */
+const INS_REG=[['none','No insulin'],['basal','Basal only'],['bplus','Basal plus'],['bb','Basal-bolus'],['premix','Premixed']];
+const INS_BASAL=['insN','levemir','lantus','toujeo'],INS_BOLUS=['insR','novorapid'],INS_PREMIX=['mixtard','novomix'];
+const INS_ALL=[...INS_BASAL,...INS_BOLUS,...INS_PREMIX];
+const CLS_DRUGS={met:['metIR','metXR'],glic:['glic'],sglt2:['dapa','empa'],dpp4:['vilda']};
+const TXINS2REG={basal:'basal',bplus:'bplus',bb:'bb',pmx1:'premix',pmx2:'premix'};
+function txLock(r){const p=r.dar&&r.dar.txp;if(!p||!p.mode)return null;
+  const showO=p.mode==='ogld'||p.mode==='both',showI=p.mode==='ins'||p.mode==='both';
+  return {p,showO,showI,og:new Set((p.ogld||[]).flatMap(c=>CLS_DRUGS[c]||[])),reg:showI?(TXINS2REG[p.ins]||'none'):'none',
+    basals:p.basalType==='ultra'?['toujeo']:['insN','levemir','lantus'],noForm:(p.ogld||[]).filter(c=>!CLS_DRUGS[c]),pumpy:['pump','aid'].includes(p.ins)}}
+function pruneToLock(r){const L=txLock(r);if(!L)return;
+  DRUGS.filter(d=>d.g==='OGLD').forEach(d=>{if(!L.showO||!L.og.has(d.k)){delete r.meds[d.k];delete r.planEdit[d.k]}});
+  const st=insState(r);const allow=L.showI?({none:[],basal:[st.basal],bplus:[st.basal,st.bolus],bb:[st.basal,st.bolus],premix:[st.premix]}[st.reg]||[]):[];
+  INS_ALL.forEach(k=>{if(!allow.includes(k)){delete r.meds[k];delete r.planEdit[k]}});
+  r.ins=st;r.dietOnly=L.p.mode==='diet'}
+function insState(r){
+  const pick=(arr)=>arr.find(k=>onDrug(r,k)||(r.meds[k]&&Object.keys(r.meds[k]).length));
+  const b=pick(INS_BASAL),bo=pick(INS_BOLUS),pm=pick(INS_PREMIX),i=r.ins||{};
+  let reg=i.reg;
+  if(!reg){if(pm)reg='premix';else if(b&&bo)reg=drugSlots(r,bo).length>=2?'bb':'bplus';else if(b)reg='basal';else if(bo)reg='bb';else reg='none'}
+  const out={reg,basal:i.basal||b||'insN',bolus:i.bolus||bo||'insR',premix:i.premix||pm||'mixtard'};
+  const L=txLock(r);if(L){out.reg=L.reg;if(!L.basals.includes(out.basal))out.basal=L.basals[0]}
+  return out;
+}
+function setIns(f,v){
+  const st=insState(cur);
+  if(f==='reg')st.reg=v;
+  else if(st[f]!==v){const old=st[f];if(cur.meds[old]){cur.meds[v]=cur.meds[old];delete cur.meds[old]}if(cur.planEdit)delete cur.planEdit[old];st[f]=v}
+  const allow={none:[],basal:[st.basal],bplus:[st.basal,st.bolus],bb:[st.basal,st.bolus],premix:[st.premix]}[st.reg];
+  INS_ALL.forEach(k=>{if(!allow.includes(k)){delete cur.meds[k];if(cur.planEdit)delete cur.planEdit[k]}});
+  cur.ins=st;markDirty();flushSave();keep();
+}
+function titrationHTML(){return `<section class="sec"><header><h2>Insulin titration every 3 days (on patient card)</h2></header><div class="tbl"><table class="t"><thead><tr><th>Fasting / pre-iftar / pre-sahur glucose</th><th>Change</th></tr></thead><tbody>
+  <tr><td>Below 3.9 mmol/L or symptoms</td><td><b>−4 units</b></td></tr><tr><td>Below 5.0</td><td><b>−2 units</b></td></tr><tr><td>5.0–7.0</td><td>No change</td></tr><tr><td>Above 7.0</td><td><b>+2 units</b></td></tr><tr><td>Above 16.7</td><td><b>+4 units</b></td></tr></tbody></table></div>
+  <div class="pad note" style="border-top:1px solid var(--line)">Basal: use the pre-iftar reading to adjust the sahur dose and the pre-sahur/fasting reading to adjust the iftar dose. Premixed: adjust the iftar dose. IDF Figs 4–5.</div></section>`}
+
+const NUTRI={en:['Do not skip sahur; take it as late as possible.','Break the fast with 1–2 dates and plain water, then pray before the main meal.','Use the Malaysian Healthy Plate: ¼ rice or other carbohydrate, ¼ protein (fish, chicken, eggs, legumes), ½ vegetables.','Choose wholegrain or low-GI carbohydrate (brown rice, oats, wholemeal bread) and plenty of vegetables.','Avoid sweet drinks (sirap, bandung, sweetened tea or coffee, cordial) and limit kuih, fried food and desserts from the Ramadan bazaar.','Drink 8 glasses of water between iftar and sahur; limit caffeine.'],
+ bm:['Jangan tinggal sahur; bersahur selewat mungkin.','Berbuka dengan 1–2 biji kurma dan air kosong, kemudian solat sebelum hidangan utama.','Ikut Pinggan Sihat Malaysia: ¼ nasi atau karbohidrat, ¼ protein (ikan, ayam, telur, kekacang), ½ sayur-sayuran.','Pilih karbohidrat bijirin penuh atau IG rendah (nasi perang, oat, roti mil penuh) dan banyak sayur.','Elakkan minuman manis (sirap, bandung, teh atau kopi manis, kordial) dan hadkan kuih, makanan bergoreng dan pencuci mulut dari bazar Ramadan.','Minum 8 gelas air antara berbuka dan sahur; hadkan kafein.']};
+const ACT={en:['Keep your usual light to moderate activity.','Tarawih prayer counts as exercise.','Avoid strenuous exercise in the last hours before iftar.','Best time to exercise: 1–2 hours after iftar.','Check your glucose if you feel unwell during activity.'],
+ bm:['Teruskan aktiviti ringan hingga sederhana seperti biasa.','Solat tarawih dikira sebagai senaman.','Elakkan senaman berat beberapa jam sebelum berbuka.','Masa terbaik bersenam: 1–2 jam selepas berbuka.','Periksa gula darah jika rasa tidak sihat semasa beraktiviti.']};
+const BF={en:['Blood glucose <b>below 3.9 mmol/L</b> – break the fast now.','Glucose 3.9–5.0 mmol/L – recheck within 1 hour.','Blood glucose <b>above 16.6 mmol/L</b> – break the fast.','Symptoms of low sugar (shaking, sweating, palpitations, confusion) or feeling unwell – break the fast.','Breaking the fast for illness is allowed in Islam; make up the day later or pay fidyah as advised.'],
+ bm:['Gula darah <b>bawah 3.9 mmol/L</b> – berbuka sekarang.','Gula 3.9–5.0 mmol/L – periksa semula dalam 1 jam.','Gula darah <b>melebihi 16.6 mmol/L</b> – berbuka.','Tanda gula rendah (menggeletar, berpeluh, berdebar, keliru) atau rasa tidak sihat – berbuka.','Berbuka kerana sakit dibenarkan dalam Islam; ganti puasa kemudian atau bayar fidyah seperti dinasihatkan.']};
+const HYPO={en:['Signs: shaking, sweating, hunger, palpitations, dizziness, confusion.','Rule of 15: take 15 g fast sugar – 3 teaspoons of sugar in water, or ½ glass (150 mL) juice or regular soft drink.','Recheck after 15 minutes; repeat if still below 4.0 mmol/L.','Then eat a meal or snack. Do not continue fasting that day.','Unconscious or cannot swallow: call 999. Family should not give food by mouth.'],
+ bm:['Tanda: menggeletar, berpeluh, lapar, berdebar, pening, keliru.','Peraturan 15: ambil 15 g gula ringkas – 3 sudu teh gula dalam air, atau ½ gelas (150 mL) jus atau minuman bergas biasa.','Periksa semula selepas 15 minit; ulang jika masih bawah 4.0 mmol/L.','Kemudian makan hidangan atau snek. Jangan teruskan puasa hari itu.','Tidak sedar atau tidak boleh telan: hubungi 999. Keluarga jangan beri makanan melalui mulut.']};
+const SICK={en:['Vomiting, diarrhoea, fever or unable to drink: break the fast and drink fluids.','Stop dapagliflozin or empagliflozin while dehydrated or unwell; seek care.','Keep taking insulin; check glucose more often.','Come for the post-Ramadan visit and bring your glucose diary.'],
+ bm:['Muntah, cirit-birit, demam atau tidak boleh minum: berbuka dan minum air.','Hentikan dapagliflozin atau empagliflozin semasa kekurangan air atau tidak sihat; dapatkan rawatan.','Teruskan insulin; periksa gula lebih kerap.','Datang untuk lawatan selepas Ramadan dan bawa diari gula anda.']};
 
